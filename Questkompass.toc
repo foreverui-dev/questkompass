@@ -3,7 +3,7 @@
 ## Notes: Calm quest list with compass, focus arrow, routes, planner and setup wizard for WoW Forever.
 ## Notes-deDE: Ruhige Questliste mit Kompass, Fokuspfeil, Routen, Planer und Einrichtungsassistent für WoW Forever.
 ## Author: Syntaxlab
-## Version: 1.2.0
+## Version: 1.3.0
 ## SavedVariables: QuestkompassDB
 ## SavedVariablesPerCharacter: QuestkompassCharDB
 ## OptionalDeps: ForeverUI
@@ -34,11 +34,18 @@ Notizen.lua
 Planer.lua
 Erfolge.lua
 Statistik.lua
+Lernen.lua
+Reise.lua
+Komfort.lua
+Fortschritt.lua
+Werkzeuge.lua
 Extras.lua
 Gamepad.lua
 Assistent.lua
 Aenderungen.lua
 Hilfe.lua
 Neuigkeiten.lua
+Guides.lua
+Verbund.lua
 MinimapKnopf.lua
 ForeverUIPlugin.lua

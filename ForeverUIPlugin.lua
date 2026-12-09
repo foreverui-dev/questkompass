@@ -17,13 +17,14 @@ local plugin = {
     { id = "lage", art = "auswahl", titel = L"Wo soll die Liste stehen?", standard = "minimap",
       werte = { { "minimap", L"Unter der Minikarte" }, { "rechts", L"Rechts am Rand" }, { "links", L"Links am Rand" }, { "frei", L"Frei verschieben" } } },
     { id = "skalierung", art = "regler", titel = L"Größe", min = 0.6, max = 2, schritt = 0.1, standard = 1, prozent = true },
-    { id = "breite", art = "regler", titel = L"Breite", min = 180, max = 400, schritt = 20, standard = 240 },
+    { id = "breite", art = "regler", titel = L"Breite", min = 180, max = 600, schritt = 20, standard = 240 },
     { id = "sortierung", art = "auswahl", titel = L"Sortierung und Anzeige", standard = "entfernung",
-      werte = { { "entfernung", L"Nächste zuerst" }, { "zone", L"Nach Zone" }, { "log", L"Wie im Questlog" } } },
+      werte = { { "entfernung", L"Nächste zuerst" }, { "zone", L"Nach Zone" }, { "log", L"Wie im Questlog" }, { "lohn", L"Lohn pro Weg" } } },
     { id = "blizzardAusblenden", art = "schalter", titel = L"Questverfolgung ersetzen", text = L"Blendet die Liste des Spiels aus.", standard = true },
     { id = "ruhemodus", art = "schalter", titel = L"Ruhemodus im Kampf", text = L"Liste wird im Kampf durchsichtig.", standard = true },
     { id = "mouseover", art = "schalter", titel = L"Nur bei Mauskontakt", text = L"Liste erscheint bei Maus oder Änderung.", standard = false },
     { id = "pfeil", art = "schalter", titel = L"Kompasspfeile", text = L"Kleiner Pfeil an jeder Quest.", standard = true },
+    { id = "pfeilSkalierung", art = "regler", titel = L"Größe des Fokuspfeils", min = 0.6, max = 2, schritt = 0.1, standard = 1, prozent = true },
     { id = "pfeilGross", art = "schalter", titel = L"Großer Fokuspfeil", text = L"Schwebender Pfeil mit Entfernung und Ankunftszeit.", standard = true },
     { id = "prozent", art = "schalter", titel = L"Fortschritt in Prozent", text = L"Gesamtstand jeder Quest neben dem Titel.", standard = false },
     { id = "meldungen", art = "schalter", titel = L"Meldung bei Fortschritt", text = L"Kurzer Hinweis, wenn ein Ziel erfüllt ist.", standard = false },
@@ -67,7 +68,7 @@ function QK:Einbauen(platz)
   if s <= 0 then s = 1 end
   d.lage = "frei"
   d.pos = { platz.punkt or "TOPRIGHT", platz.bezug or "TOPRIGHT", (platz.x or 0) / s, (platz.y or 0) / s }
-  if platz.breite then d.breite = math.max(180, math.min(400, math.floor(platz.breite / s + 0.5))) end
+  if platz.breite then d.breite = math.max(180, math.min(600, math.floor(platz.breite / s + 0.5))) end
   d.blizzardAusblenden = true
   self:Anwenden()
 end

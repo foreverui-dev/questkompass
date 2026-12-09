@@ -69,7 +69,8 @@ function N:Station(questID)
   end
 end
 
-function N:RoutePlanen()
+-- nurFertig: nur Quests, die abgegeben werden können (Abgabe-Reihenfolge)
+function N:RoutePlanen(nurFertig)
   QK.Kompass:Auffrischen()
   local px, py = QK.Kompass:Spieler()
   if not px then QK:Meldung(L"deine Position ist hier nicht bekannt, eine Route geht nur im Freien.") return end
@@ -77,7 +78,7 @@ function N:RoutePlanen()
   local ziele = QK.Kompass:Ziele()
   for _, q in ipairs(QK.Compat:Questlog()) do
     local z = ziele[q.id]
-    if z and not QK.char.ausgeblendet[q.id] then
+    if z and not QK.char.ausgeblendet[q.id] and (q.fertig or not nurFertig) then
       punkte[#punkte + 1] = { x = z[1], y = z[2], id = q.id, fertig = q.fertig, titel = q.titel }
     end
   end

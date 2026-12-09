@@ -8,7 +8,7 @@ QK.version = (metadaten and metadaten(ADDON, "Version")) or "dev"
 if QK.version:find("@") then QK.version = "dev" end
 -- Stand des Codes: bei jeder Änderung hochzählen. Ein neuer Stand leert das Fehlerprotokoll,
 -- damit dort nur Fehler der aktuellen Version stehen.
-QK.codeStand = "2026-11-13c"
+QK.codeStand = "2026-12-09a"
 
 QK.farben = {
   gold   = { 0.95, 0.77, 0.35 },
@@ -107,6 +107,9 @@ QK.STANDARD = {
   dialogVorlesen = true,    -- Questdialog und Belohnungen vorlesen (wenn Vorlesen an ist)
   -- 1.2
   interfaceAussehen = true, -- mit ForeverUI-Interface dessen Balkentextur und Akzentfarbe
+  -- 1.3
+  pfeilSkalierung = 1,      -- Größe des Fokuspfeils
+  einheit = "meter",        -- meter | yards
 }
 
 -- Seite, mit der das Einstellungsfenster öffnet (1 = Willkommen, 2 = Barrierefreiheit)
@@ -591,10 +594,26 @@ end
 -- Entfernung in Yards als lesbarer Text in Metern.
 function QK:EntfernungText(yards)
   if not yards then return nil end
+  if QK.db and QK.db.einheit == "yards" then
+    if yards >= 1000 then return (("%.1f km"):format(yards * 0.9144 / 1000):gsub("%.", ",")) end
+    return ("%d yd"):format(math.floor(yards + 0.5))
+  end
   local m = yards * 0.9144
   if m >= 1000 then return (("%.1f km"):format(m / 1000):gsub("%.", ",")) end
   if m >= 100 then return ("%d m"):format(math.floor(m / 10 + 0.5) * 10) end
   return ("%d m"):format(math.floor(m + 0.5))
+end
+
+-- Lauftempo in Yards pro Sekunde: aktuell, sonst das gelernte (Reise.lua), damit die Ankunftszeit
+-- auch im Stehen stimmt.
+function QK:Tempo()
+  local t = QK.Zahl(GetUnitSpeed and GetUnitSpeed("player"))
+  if t and t > 0 then return t end
+  local g = QK.char and QK.char.tempo
+  if g then
+    local reit = IsMounted and IsMounted()
+    return (reit and g.reit) or g.lauf
+  end
 end
 
 -- Geld in Kupfer als Text mit Münzsymbolen
@@ -722,6 +741,13 @@ BINDING_NAME_QUESTKOMPASS_VORLESEN = L"Fokus-Quest vorlesen"
 BINDING_NAME_QUESTKOMPASS_GEGNER = L"Quest-Gegner in der Nähe ansagen"
 BINDING_NAME_QUESTKOMPASS_POSITION = L"Eigene Position in den Chat"
 BINDING_NAME_QUESTKOMPASS_SITZUNG = L"Sitzungsbericht"
+BINDING_NAME_QUESTKOMPASS_HOERKOMPASS = L"Hörkompass ein oder aus"
+BINDING_NAME_QUESTKOMPASS_EINFACH = L"Einfach-Modus ein oder aus"
+BINDING_NAME_QUESTKOMPASS_ABGABEN = L"Alle Abgaben planen"
+BINDING_NAME_QUESTKOMPASS_GUIDEWEITER = L"Guide: Schritt überspringen"
+BINDING_NAME_QUESTKOMPASS_RUHE = L"Ruhe: Questkompass unsichtbar"
+BINDING_NAME_QUESTKOMPASS_CHATWEG = L"Wegpunkt aus dem Chat"
+_G["BINDING_NAME_CLICK QuestkompassItemTaste:LeftButton"] = L"Questgegenstand der nächsten Quest benutzen"
 
 function QK:Taste(was)
   QK:Sicher("Taste", function()

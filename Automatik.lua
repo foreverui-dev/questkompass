@@ -4,6 +4,8 @@ local _, QK = ...
 local A = QK:Modul("Automatik")
 local L = QK.L
 
+QK.STANDARD.belohnungWaehlen = false  -- beste Belohnung selbst wählen (Umschalt hält an)
+
 local function Aus() return IsShiftKeyDown() end
 
 ---------------------------------------------------------------------------
@@ -146,6 +148,44 @@ function A:Vergleich(link)
   return stufe - (schwaechste or 0)
 end
 
+-- Rüstungsart: schwerste Art, die die Klasse tragen kann (Platte und Kette ab Stufe 40)
+local RUESTUNG = { WARRIOR = { 3, 4 }, PALADIN = { 3, 4 }, HUNTER = { 2, 3 }, SHAMAN = { 2, 3 },
+  ROGUE = { 2, 2 }, DRUID = { 2, 2 }, PRIEST = { 1, 1 }, MAGE = { 1, 1 }, WARLOCK = { 1, 1 } }
+local KOERPER = { INVTYPE_HEAD = true, INVTYPE_SHOULDER = true, INVTYPE_CHEST = true, INVTYPE_ROBE = true,
+  INVTYPE_WAIST = true, INVTYPE_LEGS = true, INVTYPE_FEET = true, INVTYPE_WRIST = true, INVTYPE_HAND = true }
+
+-- Kann der Charakter das tragen? (false nur bei zu schwerer Rüstung, sonst true)
+function A:Passt(link)
+  local _, _, _, _, _, _, _, _, platz, _, _, klasse, unter = QK.Compat.ItemInfo(link)
+  if klasse ~= 4 or not KOERPER[platz or ""] then return true end
+  local _, datei = UnitClass("player")
+  local r = RUESTUNG[datei or ""]
+  if not r then return true end
+  local max = (QK.Zahl(UnitLevel("player")) or 1) >= 40 and r[2] or r[1]
+  return (unter or 0) <= max
+end
+
+-- Beste Belohnung: Upgrade, das passt, sonst höchster Verkaufswert. Liefert nr, "upgrade" | "preis"
+-- oder nil, solange Gegenstände noch laden.
+function A:BesteWahl()
+  local n = GetNumQuestChoices and GetNumQuestChoices() or 0
+  if n < 1 then return nil end
+  local up, upWert, preisNr, preis = nil, 0, nil, -1
+  for i = 1, n do
+    local link = GetQuestItemLink("choice", i)
+    if not link then return nil end
+    local p = select(11, QK.Compat.ItemInfo(link))
+    if p == nil then return nil end
+    local _, _, _, anzahl = GetQuestItemInfo("choice", i)
+    p = p * (anzahl or 1)
+    if p > preis then preisNr, preis = i, p end
+    local d = A:Passt(link) and A:Vergleich(link)
+    if d and d > upWert then up, upWert = i, d end
+  end
+  if up then return up, "upgrade" end
+  return preisNr, "preis"
+end
+
 local function Vergleichen()
   for _, m in ipairs(vergleichsMarken) do m:Hide() end
   if not QK.db.belohnungsVergleich then return true end
@@ -157,7 +197,8 @@ local function Vergleichen()
     if not link then fertig = false
     elseif k then
       local d = A:Vergleich(link)
-      if d and d > 0 then
+      local passt = A:Passt(link)
+      if (d and d > 0) or not passt then
         local m = vergleichsMarken[i]
         if not m then
           m = CreateFrame("Frame", nil, UIParent)
@@ -170,8 +211,13 @@ local function Vergleichen()
         m:SetParent(k)
         m:ClearAllPoints()
         m:SetPoint("BOTTOMRIGHT", k, "BOTTOMRIGHT", -4, 4)
-        m.text:SetText((L"besser +%d"):format(d))
-        m.text:SetTextColor(unpack(QK.farben.gruen))
+        if passt then
+          m.text:SetText((L"besser +%d"):format(d))
+          m.text:SetTextColor(unpack(QK.farben.gruen))
+        else
+          m.text:SetText(L"falsche Rüstung")
+          m.text:SetTextColor(unpack(QK.farben.rot))
+        end
         m:Show()
       end
     end
@@ -197,6 +243,16 @@ local function Belohnung()
     return
   end
   VergleichPlanen()
+  if QK.db.belohnungWaehlen and not Aus() and n >= 2 then
+    local versuch = 0
+    local function waehlen()
+      versuch = versuch + 1
+      local nr = A:BesteWahl()
+      if nr then GetQuestReward(nr) elseif versuch < 8 then C_Timer.After(0.3, waehlen) end
+    end
+    QK:Sicher("Belohnung wählen", waehlen)
+    return
+  end
   if QK.db.belohnungsTipp then
     local versuch = 0
     local function los()

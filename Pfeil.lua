@@ -102,7 +102,7 @@ function P:Drehen()
     if not rahmen.angekommen then rahmen.angekommen = true; QK:Sprechen(L"Am Ziel.") end
   elseif d then
     if d > 20 then rahmen.angekommen = false end
-    local tempo = QK.Zahl(GetUnitSpeed and GetUnitSpeed("player"))
+    local tempo = QK:Tempo()
     local text = QK:EntfernungText(d)
     if tempo and tempo > 0 then text = text .. "  ·  " .. QK:DauerText(d / tempo) end
     if winkel and (QK.db.farbenblind or QK.db.kontrast) then text = text .. "  ·  " .. Richtungswort(winkel) end
@@ -120,7 +120,7 @@ function P:Drehen()
     local text = (L"Station %d von %d"):format(nr, gesamt)
     if rest and rest > 0 then
       text = text .. " · " .. (L"Route noch %s"):format(QK:EntfernungText(rest))
-      local tempo = QK.Zahl(GetUnitSpeed and GetUnitSpeed("player"))
+      local tempo = QK:Tempo()
       if tempo and tempo > 0 then text = text .. " (" .. (L"etwa %s"):format(QK:DauerText(rest / tempo)) .. ")" end
     end
     unten:SetText(text)
@@ -159,7 +159,7 @@ end
 
 function P:Anwenden()
   if not rahmen then return end
-  rahmen:SetScale(QK:Groesse())
+  rahmen:SetScale(QK:Groesse() * (QK.db.pfeilSkalierung or 1))
   rahmen:ClearAllPoints()
   local p = QK.db.pfeilPos
   if p then rahmen:SetPoint(p[1], UIParent, p[2], p[3], p[4]) else rahmen:SetPoint("TOP", UIParent, "TOP", 0, -110) end

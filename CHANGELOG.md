@@ -1,5 +1,73 @@
 # Questkompass
 
+## 1.3.0
+
+Guides von Spielern:
+- Neu: Guides einfügen und nutzen. Ein Guide ist einfacher Text, eine Zeile je Schritt (A annehmen, C erledigen, T abgeben, G Koordinaten, S Stufe, N Hinweis). Unter Funktionen > Guides einfügen, „Übernehmen“, „Starten“. Questkompass hakt Schritte selbst ab, setzt den Fokus auf die passende Quest und den Pfeil auf Koordinaten. Die Anleitung zum Schreiben steht in GUIDES.md.
+- Der aktuelle Schritt steht unter der Liste, Rechtsklick überspringt ihn (auch per Tastenkürzel). `/qk guide` hat alles auch als Befehl.
+- Guides aufnehmen: Questkompass schreibt beim Spielen mit, was du annimmst, erledigst und abgibst, mit Koordinaten. Daraus wird ein eigener Guide.
+- Guides als Text kopieren oder an die Gruppe senden, empfangene Guides mit `/qk guide annehmen` übernehmen.
+
+Lernen und Wege:
+- Gelernte Fundorte: wo du Ziele erledigt hast, erscheint als Punkt auf der Weltkarte und als Pfeilziel, auch für Twinks.
+- Restzeit je Ziel aus deinem Tempo, gelernte Fallrate für Beuteziele, geschätzte Wiederkehr von Sammelobjekten.
+- Questketten („Teil 2 von 5“), gelernt aus Abgabe und direkt folgender Annahme. Questgeber mit offenen Angeboten (`/qk questgeber`).
+- Alle fertigen Quests auf dem kürzesten Weg abgeben (`/qk abgaben`, Tastenkürzel, Rechtsklick an einer fertigen Quest).
+- Bekannter Flugpunkt im Tooltip, Ruhestein-Hinweis (`/qk ruhestein`), Ankunftszeit auch im Stehen aus deinem gelernten Tempo.
+- Hörkompass: Töne zeigen links, rechts oder geradeaus zum Fokus (`/qk hoerkompass`). Entfernungsansage beim Näherkommen (mit Vorlesen).
+- Neue Sortierung „Lohn pro Weg“: viel Erfahrung auf kurzem Weg zuerst.
+
+Komfort:
+- Warnung bei Elite-Quest-Gegnern im Ziel und bei vollen Taschen vor dem Abgeben. `/qk platz` zeigt, welche Quests weg können.
+- Schlagworte (Gruppe, Später, Dungeon) im Rechtsklick-Menü und Schnellfilter (`/qk filter fertig | nah | hier | gruppe …`).
+- Zifferntasten 1 bis 9 im Questdialog. Auf Wunsch wählt Questkompass die beste Belohnung selbst (Upgrade, sonst höchster Preis, Umschalt hält an), mit Hinweis „falsche Rüstung“.
+- Bibliothek: gelesene Questtexte im Questbuch nachlesen (`/qk bibliothek`).
+- Einfach-Modus: nur die nächste Aufgabe in großer Schrift (`/qk einfach`). Die Liste darf jetzt bis 600 Pixel breit sein.
+- Fokuspfeil in der Größe einstellbar, Entfernungen wahlweise in Yards.
+
+Fortschritt und Werkzeuge:
+- Neuer Reiter Fortschritt im Questbuch: Tagesplan, Wochenrückblick, Ruf-Ziele, Twinks im Gebiet, abgeschlossene Gebiete, Abenteuer-Zahlen und Stufen-Zeitleiste.
+- `/qk tagesplan`, `/qk woche`, `/qk zeit 30` (was passt in deine restliche Spielzeit), `/qk post` (was deine Twinks aus deinen Taschen brauchen).
+- Bestzeit je Quest im Tooltip, aufgegebene Quests merken (`/qk aufgegeben`), Questlog als Text (`/qk logtext`), Gruppenübersicht (`/qk gruppe`).
+- Ortsnotizen (`/qk ortsnotiz Text`), Wegpunkt aus Koordinaten im Chat (`/qk chatweg`), Wecker (`/qk wecker 20 Tee`), Ruhetaste (`/qk ruhe`).
+- Tastenkürzel „Questgegenstand der nächsten Quest benutzen“. Gebietsstand oben auf der Weltkarte.
+- Questkompass meldet sich bei ForeverUI an und bringt einen Baustein für die Infoleiste mit.
+- Drei neue Einstellungsseiten unter Funktionen: Guides und Lernen, Wege und Komfort, Fortschritt und Werkzeuge. Alles, was sich von selbst meldet, ist ab Werk aus.
+
+**English**
+
+Player guides:
+- New: import and use guides. A guide is plain text, one line per step (A accept, C complete, T turn in, G coordinates, S level, N note). Features > Guides: paste, "Apply", "Start". Questkompass ticks off steps by itself, focuses the right quest and points the arrow at coordinates. How to write one is explained in GUIDES.md.
+- The current step shows below the list, right-click skips it (also by key binding). `/qk guide` offers everything as a command.
+- Record guides: Questkompass writes down what you accept, complete and turn in while playing, with coordinates, and turns it into your own guide.
+- Copy guides as text or send them to your group, accept received guides with `/qk guide annehmen`.
+
+Learning and travel:
+- Learned spots: where you completed objectives shows up as a dot on the world map and as an arrow target, for your alts too.
+- Remaining time per objective from your pace, learned drop rate for loot objectives, estimated respawn of gathering objects.
+- Quest chains ("Part 2 of 5"), learned from a turn-in followed directly by an accept. Quest givers with open offers (`/qk questgeber`).
+- Turn in all finished quests along the shortest path (`/qk abgaben`, key binding, right-click on a finished quest).
+- Known flight point in the tooltip, hearthstone hint (`/qk ruhestein`), arrival time even while standing still from your learned speed.
+- Audio compass: sounds show left, right or straight ahead to the focus (`/qk hoerkompass`). Distance announcements as you get closer (with read aloud).
+- New sort order "Reward per distance": lots of experience on a short path first.
+
+Comfort:
+- Warning for elite quest enemies in your target and for full bags before turning in. `/qk platz` shows which quests can go.
+- Tags (Group, Later, Dungeon) in the right-click menu and quick filters (`/qk filter fertig | nah | hier | gruppe …`).
+- Number keys 1 to 9 in quest dialogs. Optionally Questkompass picks the best reward itself (upgrade, otherwise highest price, Shift pauses), with a "wrong armor" hint.
+- Library: read quest texts again in the quest book (`/qk bibliothek`).
+- Simple mode: only the next task in large print (`/qk einfach`). The list can now be up to 600 pixels wide.
+- Adjustable focus arrow size, distances in yards if you prefer.
+
+Progress and tools:
+- New Progress tab in the quest book: daily plan, weekly review, reputation goals, alts in this zone, finished zones, adventure numbers and a level timeline.
+- `/qk tagesplan`, `/qk woche`, `/qk zeit 30` (what fits into your remaining play time), `/qk post` (what your alts need from your bags).
+- Best time per quest in the tooltip, abandoned quests remembered (`/qk aufgegeben`), quest log as text (`/qk logtext`), group overview (`/qk gruppe`).
+- Spot notes (`/qk ortsnotiz text`), waypoint from coordinates in chat (`/qk chatweg`), timer (`/qk wecker 20 tea`), quiet key (`/qk ruhe`).
+- Key binding "Use the quest item of the nearest quest". Zone progress at the top of the world map.
+- Questkompass registers with ForeverUI and adds an info bar element.
+- Three new settings pages under Features: Guides and learning, Travel and comfort, Progress and tools. Everything that speaks up on its own is off by default.
+
 ## 1.2.0
 
 - Neu: Plugin für ForeverUI. Ist ForeverUI installiert, erscheinen die wichtigsten Einstellungen dort unter „Plugins“ (Stil, Lage, Größe, Breite, Sortierung, Pfeile, Meldungen, Tooltips, Automatik). Questkompass läuft weiter genauso auch ohne ForeverUI.

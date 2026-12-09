@@ -41,4 +41,24 @@
   <Binding name="QUESTKOMPASS_SITZUNG" category="ADDONS">
     Questkompass:Taste("sitzung")
   </Binding>
+  <Binding name="QUESTKOMPASS_HOERKOMPASS" category="ADDONS">
+    Questkompass:Taste("hoerkompass")
+  </Binding>
+  <Binding name="QUESTKOMPASS_EINFACH" category="ADDONS">
+    Questkompass:Taste("einfach")
+  </Binding>
+  <Binding name="QUESTKOMPASS_ABGABEN" category="ADDONS">
+    Questkompass:Taste("abgaben")
+  </Binding>
+  <Binding name="QUESTKOMPASS_GUIDEWEITER" category="ADDONS">
+    Questkompass:Taste("guideWeiter")
+  </Binding>
+  <Binding name="QUESTKOMPASS_RUHE" category="ADDONS">
+    Questkompass:Taste("ruhe")
+  </Binding>
+  <Binding name="QUESTKOMPASS_CHATWEG" category="ADDONS">
+    Questkompass:Taste("chatweg")
+  </Binding>
+  <Binding name="CLICK QuestkompassItemTaste:LeftButton" category="ADDONS">
+  </Binding>
 </Bindings>

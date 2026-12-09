@@ -18,6 +18,9 @@ Ruhige Questziel-Liste, Gebietsfortschritt und Quest-Tooltips für WoW Forever. 
 - **Route und Wegpunkte:** kürzeste Route durch alle Quests der Karte, eigene Wegpunkte und Wegpunkt-Ketten per Befehl oder Alt+Klick auf die Weltkarte, Pfeil am Minikartenrand, Abgabe-Erinnerung.
 - **Gemeinschaft:** Twink-Hilfe (was andere Charaktere schon erledigt haben), Gruppen-Abgleich („Kumpel 3/8“), fertige Suchnachricht für Gruppenquests, Notizen je Quest.
 - **Kleine Helfer:** Meldung und Klang bei Fortschritt, Fortschritt an die Gruppe, Warnung bei vollem Questlog, automatisch annehmen und abgeben (Umschalt hält an), Belohnungstipp, Knopf an der Minikarte.
+- **Guides von Spielern:** Guides als einfachen Text einfügen, Schritt für Schritt führen lassen (Fokus, Pfeil, automatisches Abhaken), beim Spielen selbst aufnehmen und als Text oder an die Gruppe weitergeben. Wie man einen Guide schreibt: [GUIDES.md](GUIDES.md).
+- **Lernen und Wege:** gelernte Fundorte, Restzeit, Fallrate, Questketten, Questgeber, Abgabe-Route, Flugpunkt- und Ruhestein-Hinweis, Hörkompass, Sortierung „Lohn pro Weg“.
+- **Komfort und Fortschritt:** Schlagworte und Schnellfilter, Zifferntasten, beste Belohnung, Bibliothek, Einfach-Modus, Tagesplan, Wochenrückblick, Ruf-Ziele, Stufen-Zeitleiste, Ortsnotizen, Bestzeiten, Wecker.
 - **Barrierefreiheit:** Vorlesen über die Sprachausgabe des Spiels, hoher Kontrast, Farbenblind-Modus (Blau/Orange, Status als Wort), alles größer (Liste bis 200 %), weniger Bewegung. Alles über Tastatur erreichbar, Questbuch und Assistent auch mit Gamepad und Pfeiltasten.
 - **Sprachen:** Deutsch und Englisch, automatisch nach Spielsprache.
 - **Profile** für alle Charaktere oder einzeln, **Tastenkürzel** unter „AddOns“ in den Tastenbelegungen.
@@ -47,6 +50,13 @@ Ruhige Questziel-Liste, Gebietsfortschritt und Quest-Tooltips für WoW Forever. 
 | `/qk statistik` | Quests pro Tag und Rekorde |
 | `/qk export` · `/qk import` | Einstellungen als Text teilen |
 | `/qk sprache de \| en \| auto` | Sprache der Oberfläche |
+| `/qk guide` | Guides einfügen, starten, aufnehmen, senden |
+| `/qk abgaben` · `/qk ruhestein` · `/qk hoerkompass` | Abgaben planen, Ruhestein, Richtungstöne |
+| `/qk filter fertig \| nah \| hier \| gruppe \| alle` | Liste filtern |
+| `/qk bibliothek` · `/qk einfach` · `/qk platz` | Questtexte, Einfach-Modus, Platz im Log |
+| `/qk tagesplan` · `/qk woche` · `/qk zeit 30` · `/qk fortschritt` | Planen und Rückblick |
+| `/qk questgeber` · `/qk aufgegeben` · `/qk logtext` · `/qk gruppe` · `/qk post` | Übersichten |
+| `/qk ortsnotiz Text` · `/qk chatweg` · `/qk wecker 20` · `/qk ruhe` | Werkzeuge |
 | `/qk fokus` | Fokus aufheben |
 | `/qk einblenden` | ausgeblendete Quests wieder zeigen |
 | `/qk zuruecksetzen` | alle Einstellungen zurücksetzen |

@@ -957,10 +957,92 @@ local function Durchlauf(modern)
   pruefe(QK.L("Fertig") == "Done" and QK.L("unbekannt bleibt") == "unbekannt bleibt", "englische Texte")
   QK.englischUI = false
 
+  -- 1.3: Guides
+  local GD = QK.Guides
+  local inLog, fertigID = modern and 750 or 176, modern and 790 or 12
+  local text = table.concat({
+    "Guide: Testguide", "Autor: Prüfer", "# Kommentar",
+    "A " .. inLog .. " Im Log",
+    "N Erst zum Brunnen",
+    "A 99999 Neue Quest",
+    "C " .. fertigID,
+    "T 16",
+    "G @7 50.0 50.0 Mitte",
+    "S 3",
+    "N Fertig, gut gemacht",
+  }, "\n")
+  local g, fehler = GD.Lesen(text)
+  pruefe(g and #g.schritte == 7 and g.titel == "Testguide" and g.autor == "Prüfer", "Guide einlesen" .. (fehler and (": " .. fehler) or ""))
+  pruefe(g and g.schritte[2].hinweis == "Erst zum Brunnen" and g.schritte[5].x == 0.5 and g.schritte[5].karte == 7, "Hinweise und Koordinaten im Guide")
+  local g2 = g and GD.Lesen(GD.Text(g))
+  pruefe(g2 and #g2.schritte == #g.schritte and g2.schritte[2].hinweis == g.schritte[2].hinweis, "Guide als Text und zurück")
+  pruefe(GD.Lesen("Guide: X\nQ 1") == nil and GD.Lesen("A abc") == nil and GD.Lesen("") == nil, "kaputte Guides werden abgelehnt")
+  local _, nr = GD:Importieren(text)
+  pruefe(nr == 1 and #GD:Liste() == 1, "Guide übernommen")
+  GD:Importieren(text)
+  pruefe(#GD:Liste() == 1, "gleicher Titel ersetzt den alten Guide")
+  GD:Starten(1)
+  local ag, aa = GD:Aktiv()
+  pruefe(ag and aa.schritt == 2, "Guide startet beim ersten offenen Schritt")
+  pruefe(GD.Beschreibung(ag.schritte[2]):find("99999") or GD.Beschreibung(ag.schritte[2]):find("Neue Quest"), "Schritt als Satz")
+  GD:Weiter(1)
+  GD:Pruefen()
+  ag, aa = GD:Aktiv()
+  pruefe(ag and aa.schritt >= 3, "Schritt überspringen, erledigte Schritte werden abgehakt")
+  pruefe(QuestkompassGuideZeile and QuestkompassGuideZeile.gezeigt ~= false, "Guide-Zeile unter der Liste")
+  GD:Zeigen()
+  Timer()
+  pruefe(enthaelt("Testguide"), "Bereich Guides zeigt den Guide")
+  GD:Zeigen("import")
+  Timer()
+  pruefe(enthaelt("Füge hier einen Guide ein"), "Guide einfügen im Hauptfenster")
+  GD:Beenden()
+  pruefe(GD:Aktiv() == nil, "Guide beenden")
+  GD:Aufnehmen(true)
+  GD:AufnahmePruefen()
+  GD:Aufnehmen(false)
+  pruefe(QK.char.aufnahme == nil, "Aufnahme starten und beenden")
+  GD:Empfangen("QKGuide", "1/1:" .. text, "PARTY", "Kumpel-Realm")
+  pruefe(GD.angebot and GD.angebot.titel == "Testguide", "Guide von der Gruppe empfangen")
+
+  -- 1.3: weitere Module
+  pruefe(QK.Reise.Seite(0) == "vorne" and QK.Reise.Seite(1) == "rechts" and QK.Reise.Seite(-1) == "links", "Hörkompass: Richtung als Seite")
+  QK.root.flug = { [QK.Text(UnitFactionGroup and UnitFactionGroup("player")) or "?"] = { ["Seenhain, Rotkammgebirge"] = true } }
+  pruefe(QK.Reise:Flugpunkt("Rotkammgebirge") == "Seenhain, Rotkammgebirge" and QK.Reise:Flugpunkt("Atlantis") == nil, "bekannter Flugpunkt im Gebiet")
+  pruefe(type(QK.Verbund:Kurzinfo()) == "string", "Kurzinfo für ForeverUI")
+  _G.ForeverUI = { Infoleiste = { BAUSTEINE = {} } }
+  QK.Verbund:Infoleiste(); QK.Verbund:Infoleiste()
+  pruefe(#ForeverUI.Infoleiste.BAUSTEINE == 1, "Baustein in der Infoleiste des Hubs, nur einmal")
+  _G.ForeverUI = nil
+  pruefe(type(QK.Fortschritt:Tagesplan()) == "string" and type(QK.Fortschritt:WocheText()) == "string", "Tagesplan und Wochenrückblick")
+  pruefe(type(QK.Fortschritt:Spielzeit(30)) == "table" and QK.Fortschritt:Spielzeit("x") == nil, "Spielzeit-Planer")
+  QK.Lernen:Abgegeben(501); QK.Lernen:Angenommen(502)
+  local kn, km = QK.Lernen:Kette(502)
+  pruefe(kn == 2 and km == 2 and QK.Lernen:Kette(999999) == nil, "Questkette gelernt")
+  pruefe(QK.Lernen:Restzeit(999999, 1, { ist = 1, soll = 8 }) == nil, "keine Restzeit ohne Messung")
+  local kx, ky = QK.Werkzeuge.KoordinatenSuchen("treffen uns bei 45.2, 61.8 ok")
+  pruefe(kx == 45.2 and ky == 61.8 and QK.Werkzeuge.KoordinatenSuchen("um 10 20 Uhr") == nil, "Koordinaten aus dem Chat")
+  pruefe(QK.Werkzeuge:LogText():find("Questlog von", 1, true), "Questlog als Text")
+  QK.char.filter = "fertig"
+  pruefe(QK.Komfort.Verbergen({ id = 1, fertig = false }) and not QK.Komfort.Verbergen({ id = 1, fertig = true }), "Schnellfilter fertig")
+  QK.char.filter = nil
+  QK.Komfort:Umschalten(inLog, "gruppe")
+  pruefe(QK.Komfort:Hat(inLog, "gruppe"), "Schlagwort setzen")
+  QK.Komfort:Umschalten(inLog, "gruppe")
+  QK.db.einheit = "yards"
+  pruefe(QK:EntfernungText(100) == "100 yd", "Entfernung in Yards")
+  QK.db.einheit = "meter"
+  pruefe(QK:EntfernungText(100) == "91 m", "Entfernung in Metern")
+
   -- Befehle
   for _, b in ipairs({ "", "", "hilfe", "einstellungen", "einrichten", "gebiet", "gebiet Westfall", "gebiet Atlantis",
       "fokus", "vorlesen", "einblenden", "diagnose", "fehler", "route", "route", "weg 12 34", "weg", "planer", "erfolge",
       "twinks", "notiz Test", "notiz -", "wasjetzt", "fokusmodus", "fokusmodus", "tagesziel 5", "tagesziel x", "export", "import", "import QK1;breite=#260", "statistik", "kette 5 5", "help", "settings", "sprache en", "sprache auto", "sprache xx", "aufraeumen", "alts",
+      "guide", "guide import", "guide start 1", "guide weiter", "guide zurueck", "guide stop", "guide start 9",
+      "guide aufnehmen", "guide aufnehmen", "guide annehmen", "guide quatsch", "abgaben", "ruhestein", "hoerkompass", "hoerkompass",
+      "questgeber", "filter fertig", "filter", "filter xyz", "bibliothek", "einfach", "einfach", "platz", "tagesplan", "woche",
+      "zeit 30", "zeit", "fortschritt", "post", "aufgegeben", "ortsnotiz Hier ist ein Schatz", "ortsnotiz -", "ortsnotiz",
+      "logtext", "gruppe", "chatweg", "ruhe", "ruhe", "wecker 1 Tee", "wecker x",
       "zuruecksetzen", "quatsch" }) do
     local ok, err = pcall(SlashCmdList.QUESTKOMPASS, b)
     Timer()

@@ -138,7 +138,7 @@ local function ZeileTooltip(self)
   local d = QK.Kompass:Entfernung(q.id)
   if d then
     GameTooltip:AddDoubleLine(L"Entfernung", QK:EntfernungText(d), 0.6, 0.6, 0.6, 0.85, 0.85, 0.85)
-    local tempo = QK.Zahl(GetUnitSpeed and GetUnitSpeed("player"))
+    local tempo = QK:Tempo()
     if tempo and tempo > 0 then
       GameTooltip:AddDoubleLine(L"Ankunft in etwa", QK:DauerText(d / tempo), 0.6, 0.6, 0.6, 0.85, 0.85, 0.85)
     end
@@ -281,6 +281,12 @@ local SYMBOLE = {
 }
 T.SYMBOLE = SYMBOLE
 
+-- Haken „ausblenden“: ein Modul liefert true, um eine Quest in der Liste zu verbergen (Filter)
+function T.Verborgen(q)
+  for _, ja in ipairs(QK:Rufe("ausblenden", q)) do if ja == true then return true end end
+  return false
+end
+
 local function Sortieren(quests, hier)
   local fokus = QK.Compat:Fokus()
   local art = QK.db.sortierung
@@ -294,12 +300,18 @@ local function Sortieren(quests, hier)
     q.mitspieler = QK.db.mitspieler and QK.Compat:Mitspieler(q) or nil
     q.route = QK.Navigation and QK.Navigation:Station(q.id) or nil
     q.angeheftet = QK.char.angeheftet[q.id] and true or false
+    if art == "lohn" then
+      -- Lohn pro Weg: Erfahrung geteilt durch Entfernung (nahe, ertragreiche Quests zuerst)
+      local ep = (q.daten and q.daten.ep) or 0
+      q.lohn = ep / math.max(50, q.entfernung or 2000)
+    end
   end
   table.sort(quests, function(a, b)
     if (a.id == fokus) ~= (b.id == fokus) then return a.id == fokus end
     if a.angeheftet ~= b.angeheftet then return a.angeheftet end
     if (a.route ~= nil) ~= (b.route ~= nil) then return a.route ~= nil end
     if a.route and b.route then return a.route < b.route end
+    if art == "lohn" and (a.lohn or 0) ~= (b.lohn or 0) then return (a.lohn or 0) > (b.lohn or 0) end
     if art ~= "log" then
       if a.grau ~= b.grau then return b.grau end
       if art == "entfernung" and a.entfernung and b.entfernung then return a.entfernung < b.entfernung end
@@ -447,7 +459,7 @@ function T:Aktualisieren()
   local quests = {}
   for _, q in ipairs(alle) do
     if not (q.id and QK.char.ausgeblendet[q.id]) and (db.modus ~= "verfolgt" or q.verfolgt)
-      and not (db.graueAusblenden and QK.Compat:IstGrau(q)) then
+      and not (db.graueAusblenden and QK.Compat:IstGrau(q)) and not T.Verborgen(q) then
       quests[#quests + 1] = q
     end
   end

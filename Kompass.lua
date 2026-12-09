@@ -39,13 +39,17 @@ function K:Auffrischen(jetzt)
   kartenZeit = jetzt or 0
   wipe(ziele)
   karte = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-  if not karte or not (C_QuestLog and C_QuestLog.GetQuestsOnMap) then return end
-  local ok, liste = pcall(C_QuestLog.GetQuestsOnMap, karte)
-  if ok and liste then
-    for _, e in ipairs(liste) do
-      if e.questID and e.x and e.y then ziele[e.questID] = { e.x, e.y } end
+  if not karte then return end
+  if C_QuestLog and C_QuestLog.GetQuestsOnMap then
+    local ok, liste = pcall(C_QuestLog.GetQuestsOnMap, karte)
+    if ok and liste then
+      for _, e in ipairs(liste) do
+        if e.questID and e.x and e.y then ziele[e.questID] = { e.x, e.y } end
+      end
     end
   end
+  -- Andere Module ergänzen Ziele, die das Spiel nicht kennt (z. B. gelernte Fundorte)
+  QK:Rufe("ziele", karte, ziele)
 end
 
 -- Aktuelle Karte und Position des Charakters darauf.

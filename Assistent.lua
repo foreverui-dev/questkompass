@@ -252,7 +252,7 @@ local function SeitenBauen()
     bwert:SetJustifyH("CENTER")
     bwert:SetPoint("TOPLEFT", 370, -180)
     local function bschritt(d)
-      QK.db.breite = math.max(180, math.min(400, (QK.db.breite or 240) + d))
+      QK.db.breite = math.max(180, math.min(600, (QK.db.breite or 240) + d))
       QK:Anwenden(); A:Auffrischen()
     end
     local bminus = QK.FlachKnopf(s)
@@ -301,12 +301,13 @@ local function SeitenBauen()
       { "entfernung", L"Nächste zuerst", L"Quests nach Entfernung sortiert." },
       { "zone", L"Nach Zone", L"Aktuelle Zone oben, fertige Quests zuerst." },
       { "log", L"Wie im Questlog", L"Gleiche Reihenfolge wie im Spiel." },
+      { "lohn", L"Lohn pro Weg", L"Viel Erfahrung auf kurzem Weg zuerst." },
     }
     for i, e in ipairs(sort) do
-      local k = merke(Karte(s, e[2], e[3], 160, 62,
+      local k = merke(Karte(s, e[2], e[3], 120, 62,
         function() return QK.db.sortierung == e[1] end,
         function() QK.db.sortierung = e[1] end))
-      k:SetPoint("TOPLEFT", (i - 1) * 170, 0)
+      k:SetPoint("TOPLEFT", (i - 1) * 128, 0)
     end
     merke({ Auffrischen = function() QK.db._nurVerfolgt = QK.db.modus == "verfolgt" end })
     Raster(s, merke, {
@@ -464,12 +465,59 @@ local function SeitenBauen()
       .. L"Viel Spaß in Azeroth! Ideen und Wünsche gern über foreverui.de.")
   end)
 
+  -- Ab hier nur Einstellungen (nicht im Assistenten)
+  NeueSeite(L"Guides und Lernen", function(s, merke)
+    Raster(s, merke, {
+      { L"Guide unter der Liste", L"Aktueller Guide-Schritt unter der Zielliste.", "guideZeile" },
+      { L"Pfeil folgt dem Guide", L"Fokus und Pfeil zeigen auf den Guide-Schritt.", "guidePfeil" },
+      { L"Fundorte lernen", L"Gelernte Stellen auf der Weltkarte und als Pfeilziel.", "fundorte" },
+      { L"Restzeit je Ziel", L"„noch etwa 4 Min.“ aus deinem Tempo.", "restzeit" },
+      { L"Fallrate", L"Wie oft ein Questgegenstand fällt, im Tooltip.", "fallrate" },
+      { L"Questketten", L"„Teil 2 von 5“ an der Quest.", "questketten" },
+      { L"Questgeber merken", L"Offene Angebote je Gebiet (/qk questgeber).", "geberMerken" },
+      { L"Bestzeiten", L"Deine schnellste Zeit je Quest im Tooltip.", "bestzeiten" },
+    }, 0, 46)
+  end)
+
+  NeueSeite(L"Wege und Komfort", function(s, merke)
+    merke({ Auffrischen = function()
+      QK.db._yards = QK.db.einheit == "yards"
+      QK.db._pfeilGross = (QK.db.pfeilSkalierung or 1) > 1
+    end })
+    Raster(s, merke, {
+      { L"Flugpunkt-Hinweis", L"Bekannter Flugpunkt im Tooltip der Quest.", "flugHinweis" },
+      { L"Ruhestein-Hinweis", L"Meldung, wenn viele Abgaben dort warten.", "ruhesteinHinweis" },
+      { L"Hörkompass", L"Töne zeigen die Richtung zur Fokus-Quest.", "hoerKompass" },
+      { L"Entfernung ansagen", L"200, 100, 50 Meter (mit Vorlesen).", "entfernungAnsage" },
+      { L"Elite-Warnung", L"Hinweis bei starken Quest-Gegnern im Ziel.", "gegnerWarnung" },
+      { L"Taschen-Warnung", L"Volle Taschen vor dem Abgeben.", "platzWarnung" },
+      { L"Zifferntasten", L"1 bis 9 wählt im Questdialog.", "zifferntasten" },
+      { L"Beste Belohnung wählen", L"Upgrade, sonst höchster Preis. Umschalt hält an.", "belohnungWaehlen" },
+      { L"Einfach-Modus", L"Nur die nächste Aufgabe in großer Schrift.", "einfach" },
+      { L"Yards statt Meter", L"Entfernungen in Yards.", "_yards", function(an) QK.db.einheit = an and "yards" or "meter" end },
+      { L"Großer Fokuspfeil +50 %", L"Der schwebende Pfeil anderthalbmal so groß.", "_pfeilGross", function(an) QK.db.pfeilSkalierung = an and 1.5 or 1 end },
+    }, 0, 42)
+  end)
+
+  NeueSeite(L"Fortschritt und Werkzeuge", function(s, merke)
+    Raster(s, merke, {
+      { L"Bibliothek", L"Gelesene Questtexte zum Nachlesen merken.", "bibliothek" },
+      { L"Tagesplan beim Einloggen", L"Einmal am Tag ein Vorschlag im Chat.", "tagesplan" },
+      { L"Gebiet abgeschlossen", L"Meldung, wenn alle Quests eines Gebiets erledigt sind.", "gebietFertig" },
+      { L"Post-Hinweis", L"Am Briefkasten: was deine Twinks brauchen.", "postHinweis" },
+      { L"Stand auf der Weltkarte", L"„34 von 60 Quests erledigt“ oben auf der Karte.", "weltkarteStand" },
+      { L"Gebietshinweis", L"Beim Betreten: offene und fertige Quests im Chat.", "gebietHinweis" },
+      { L"Ziele vorlesen", L"Jedes erfüllte Ziel (mit Vorlesen).", "zielVorlesen" },
+    }, 0, 46)
+  end)
+
 end
 
 local function SeitenErgaenzen()
   -- Werte, die nicht über Schalter laufen, für „Seite zurücksetzen“
   local extra = { [3] = { "stil", "anzahl", "akzent", "skalierung", "breite" }, [4] = { "lage", "pos" },
-    [5] = { "sortierung", "modus" }, [9] = { "tagesziel" }, [11] = { "sprache" } }
+    [5] = { "sortierung", "modus" }, [9] = { "tagesziel" }, [11] = { "sprache" },
+    [14] = { "einheit", "pfeilSkalierung" } }
   for nr, liste in pairs(extra) do
     if seiten[nr] then
       for _, k in ipairs(liste) do seiten[nr].schluessel[#seiten[nr].schluessel + 1] = k end
@@ -687,7 +735,9 @@ local function Navi()
   return {
     buch,
     { L"Darstellung", { 3, L"Aussehen" }, { 4, L"Lage" }, { 5, L"Sortierung" }, { 9, L"Feinschliff" } },
-    { L"Funktionen", { 6, L"Navigation" }, { 7, L"Kleine Helfer" }, { 8, L"Noch mehr" }, { 10, L"Unterwegs" }, { "teilen", L"Teilen und Übernehmen" } },
+    { L"Funktionen", { 6, L"Navigation" }, { 7, L"Kleine Helfer" }, { 8, L"Noch mehr" }, { 10, L"Unterwegs" },
+      { "guides", L"Guides" }, { 13, L"Guides und Lernen" }, { 14, L"Wege und Komfort" }, { 15, L"Fortschritt und Werkzeuge" },
+      { "teilen", L"Teilen und Übernehmen" } },
     { L"Zugang", { 2, L"Barrierefreiheit" }, { 11, L"Profil und Tasten" } },
     { L"Hilfe", { "neuigkeiten", L"Neuigkeiten" }, { "discord", L"Discord und Feedback" }, { 12, L"Bedienung" }, { "fehlerbericht", L"Fehler melden" }, { "assistent", L"Assistent starten" } },
   }
