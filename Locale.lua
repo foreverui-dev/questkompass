@@ -874,3 +874,4 @@ E["„noch etwa 4 Min.“ aus deinem Tempo."] = "\"about 4 min. left\" from your
 E["Gruppe"] = "Group"
 E["Später"] = "Later"
 E["Quest-Nummer"] = "Quest ID"
+E["Klasse"] = "Class"

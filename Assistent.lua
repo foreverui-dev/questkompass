@@ -218,16 +218,23 @@ local function SeitenBauen()
       k:SetPoint("TOPLEFT", (i - 1) * 85, -124)
       k.titel:ClearAllPoints()
       k.titel:SetPoint("LEFT", 8, 0)
-      k.titel:SetWidth(52)
+      k.titel:SetPoint("RIGHT", -20, 0)
+      k.titel:SetWordWrap(false)
+      if id == "klasse" then k.titel:SetText(L"Klasse") end
       local farbe = k:CreateTexture(nil, "ARTWORK")
       farbe:SetSize(10, 10)
       farbe:SetPoint("RIGHT", -8, 0)
       local alt = k.Auffrischen
       k.Auffrischen = function()
-        local merk = QK.db.akzent
-        QK.db.akzent = id; QK:AkzentAnwenden()
-        farbe:SetColorTexture(QK.farben.gold[1], QK.farben.gold[2], QK.farben.gold[3], 1)
-        QK.db.akzent = merk; QK:AkzentAnwenden()
+        -- eigene Farbe der Karte (nicht die gerade aktive, die ForeverUI überschreiben kann)
+        local c = QK.AKZENTE[id]
+        local r, g, b = c[2], c[3], c[4]
+        if not r then
+          local _, klasse = UnitClass("player")
+          local kf = klasse and RAID_CLASS_COLORS and RAID_CLASS_COLORS[klasse]
+          if kf then r, g, b = kf.r, kf.g, kf.b else r, g, b = 0.95, 0.77, 0.35 end
+        end
+        farbe:SetColorTexture(r, g, b, 1)
         alt()
       end
     end
@@ -750,17 +757,17 @@ local function NaviBauen()
   leiste:SetWidth(168)
   Rahmen(leiste, 0.5, { 1, 1, 1, 0.08 })
   fenster.leiste = leiste
-  local y = -10
+  -- Einträge sammeln, angeordnet wird nach der Höhe der Leiste (siehe NaviAnordnen)
+  local teile = {}
   for _, gruppe in ipairs(Navi()) do
     local kopf = Text(leiste, "GameFontNormalSmall", gruppe[1], 150)
-    kopf:SetPoint("TOPLEFT", 12, y)
+    teile[#teile + 1] = { kopf, "kopf" }
     Gold(function() kopf:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end)
-    y = y - 16
     for i = 2, #gruppe do
       local nr, name = gruppe[i][1], gruppe[i][2]
       local k = CreateFrame("Button", nil, leiste)
       k:SetSize(156, 16)
-      k:SetPoint("TOPLEFT", 6, y)
+      teile[#teile + 1] = { k, "eintrag" }
       k.hg = k:CreateTexture(nil, "BACKGROUND")
       k.hg:SetAllPoints()
       k.strich = k:CreateTexture(nil, "ARTWORK")
@@ -779,12 +786,30 @@ local function NaviBauen()
       end)
       k:SetScript("OnEnter", function() QK:Sprechen(name) end)
       navi[#navi + 1] = k
-      y = y - 16
     end
-    y = y - 4
+    teile[#teile + 1] = { nil, "luecke" }
   end
   local version = Text(leiste, "GameFontDisableSmall", "Version " .. tostring(QK.version), 150)
   version:SetPoint("BOTTOMLEFT", 12, 10)
+  -- Zeilenhöhe so wählen, dass alles über der Versionszeile Platz hat (16 bis 12 Pixel)
+  local function anordnen(h)
+    if type(h) ~= "number" or h <= 0 then h = 490 end
+    local zeilen, luecken = 0, 0
+    for _, t in ipairs(teile) do if t[2] == "luecke" then luecken = luecken + 1 else zeilen = zeilen + 1 end end
+    local schritt = math.max(12, math.min(16, (h - 10 - 28 - luecken * 4) / math.max(1, zeilen)))
+    local y = -10
+    for _, t in ipairs(teile) do
+      if t[2] == "luecke" then y = y - math.max(2, schritt - 12)
+      else
+        t[1]:ClearAllPoints()
+        t[1]:SetPoint("TOPLEFT", t[2] == "kopf" and 12 or 6, y)
+        if t[2] == "eintrag" then t[1]:SetHeight(schritt) end
+        y = y - schritt
+      end
+    end
+  end
+  leiste:SetScript("OnSizeChanged", function(_, _, h) anordnen(h) end)
+  anordnen(leiste:GetHeight())
 
   local kasten = CreateFrame("Frame", nil, fenster)
   kasten:SetPoint("TOPLEFT", leiste, "TOPRIGHT", 10, 0)

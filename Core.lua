@@ -8,7 +8,7 @@ QK.version = (metadaten and metadaten(ADDON, "Version")) or "dev"
 if QK.version:find("@") then QK.version = "dev" end
 -- Stand des Codes: bei jeder Änderung hochzählen. Ein neuer Stand leert das Fehlerprotokoll,
 -- damit dort nur Fehler der aktuellen Version stehen.
-QK.codeStand = "2026-12-09a"
+QK.codeStand = "2026-12-09b"
 
 QK.farben = {
   gold   = { 0.95, 0.77, 0.35 },
